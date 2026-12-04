@@ -987,3 +987,28 @@ body.archive-modes .archive-switch[aria-pressed="false"] .bracket,
 body.archive-modes .archive-switch[aria-pressed="true"] .bracket{
  color:#111!important;
 }
+
+/* GRID: artworks are annotated only with a circled project number.
+   LIST keeps its text-only project names for browsing. */
+body.archive-modes:not(.archive-list) #work #projects .project .archive-title{
+ display:none!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project .archive-number{
+ display:inline-block!important;
+ flex:none!important;
+ color:#111!important;
+ font-family:Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;
+ font-size:17px!important;
+ font-weight:400!important;
+ line-height:1.1!important;
+ letter-spacing:0!important;
+ transform:none!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project .archive-caption{
+ margin-bottom:6px!important;
+}
+@media(max-width:750px){
+ body.archive-modes:not(.archive-list) #work #projects .project .archive-number{
+  font-size:15px!important;
+ }
+}
