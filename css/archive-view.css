@@ -662,3 +662,17 @@ body.archive-modes.archive-list #work #projects .project .meta{
   font-size:12px!important;
  }
 }
+
+/* Tighter MonoBlaze tracking across the archive interface. */
+body.archive-modes #work #projects .project .archive-title,
+body.archive-modes #work #projects .project .archive-number,
+body.archive-modes .archive-switch,
+#site-header .logo,
+#site-header nav a,
+#site-header .nav-roll,
+#site-header .nav-roll-line{
+ letter-spacing:-.055em!important;
+}
+body.archive-modes.archive-list #work #projects .project .archive-title{
+ letter-spacing:-.06em!important;
+}
