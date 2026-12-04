@@ -37,6 +37,16 @@
     if(next!==lastMode)setMode(next);
   }));
   setMode(lastMode,true);
-  board.addEventListener('work:rendered',animate);
+  function refresh(){
+    const cards=[...board.querySelectorAll('.project')];
+    const counter=document.querySelector('.archive-count');
+    if(counter){
+      const num=String(cards.length).padStart(2,'0');
+      counter.textContent=num+' — SELECTED WORKS';
+      counter.setAttribute('aria-label',cards.length+' selected projects');
+    }
+    animate();
+  }
+  board.addEventListener('work:rendered',refresh);
   if(board.querySelector('.project'))animate();
 })();
