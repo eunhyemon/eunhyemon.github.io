@@ -252,3 +252,12 @@ body.project-open #site-header .nav-close{
  .editorial-close-control,
  .editorial-close-control span{font-size:14px!important}
 }
+
+/* Keep all project names uppercase in detail and project navigation. */
+.project-overlay .editorial-detail .project-heading h1,
+.project-overlay .editorial-detail .editorial-detail-fact strong:first-of-type,
+.project-page .project-heading h1,
+.project-page .project-pager a span,
+.project-pager a span{
+ text-transform:uppercase!important;
+}
