@@ -4,86 +4,97 @@
   const hero = canvas?.closest('.about-full-canvas, .hero');
   const clear = document.getElementById('doodle-clear');
   const fine = matchMedia('(pointer:fine)');
-  if (hero && canvas && clear && fine.matches) {
-    const hint = document.getElementById('doodle-hint');
-    if (hint) {
-      canvas.addEventListener('pointerenter', () => hint.classList.add('is-visible'));
-      canvas.addEventListener('pointermove', e => {
-        const bounds = hero.getBoundingClientRect();
-        const x = Math.max(0, Math.min(e.clientX - bounds.left, bounds.width - 125));
-        const y = Math.max(0, Math.min(e.clientY - bounds.top, bounds.height - 32));
-        hint.style.left = x + 'px';
-        hint.style.top = y + 'px';
-      }, {passive:true});
-      canvas.addEventListener('pointerleave', () => hint.classList.remove('is-visible'));
-      canvas.addEventListener('pointercancel', () => hint.classList.remove('is-visible'));
-    }
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      const lines = [];
-      let current = null;
-      let activeId = null;
-      let width = 1, height = 1;
-      function ink() { return getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#111111'; }
-      function repaint() {
-        ctx.clearRect(0, 0, width, height);
-        ctx.strokeStyle = ink();
-        ctx.fillStyle = ink();
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        for (const stroke of lines) {
-          if (!stroke.length) continue;
-          ctx.beginPath();
-          ctx.moveTo(stroke[0].x * width, stroke[0].y * height);
-          if (stroke.length === 1) {
-            ctx.arc(stroke[0].x * width, stroke[0].y * height, 1.2, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i].x * width, stroke[i].y * height);
-            ctx.stroke();
-          }
+  if (hero && canvas && clear) {
+    const hint=document.getElementById('doodle-hint');
+    const ctx=canvas.getContext('2d');
+    if(ctx){
+      // Each sampled pointer location stamps a crisp square pixel. Continuous
+      // gestures are rasterized on the same grid, with no antialiased stroke.
+      const CELL=9;
+      const stamps=new Set();
+      let columns=1,rows=1,activeId=null,last=null;
+      const key=(x,y)=>y*columns+x;
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+      function repaint(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle='#141414';
+        stamps.forEach(index=>{
+          const x=index%columns, y=Math.floor(index/columns);
+          ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
+        });
+      }
+      function resize(){
+        const rect=canvas.getBoundingClientRect();
+        const oldColumns=columns,oldRows=rows;
+        const old=[...stamps];
+        columns=Math.max(1,Math.ceil(rect.width/CELL));
+        rows=Math.max(1,Math.ceil(rect.height/CELL));
+        // Keep the pixel count in CSS coordinates to avoid blurring.
+        canvas.width=Math.ceil(rect.width);
+        canvas.height=Math.ceil(rect.height);
+        if(oldColumns!==columns||oldRows!==rows){
+          stamps.clear();
+          old.forEach(index=>{
+            const x=Math.floor(index%oldColumns/oldColumns*columns);
+            const y=Math.floor(Math.floor(index/oldColumns)/oldRows*rows);
+            stamps.add(key(clamp(x,0,columns-1),clamp(y,0,rows-1)));
+          });
         }
-      }
-      function resize() {
-        const rect = canvas.getBoundingClientRect();
-        width = Math.max(1, rect.width); height = Math.max(1, rect.height);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         repaint();
       }
-      function point(e) {
-        const rect = canvas.getBoundingClientRect();
-        return {x: Math.max(0, Math.min(1, (e.clientX - rect.left) / width)),
-                y: Math.max(0, Math.min(1, (e.clientY - rect.top) / height))};
+      function point(event){
+        const rect=canvas.getBoundingClientRect();
+        return {
+          x:clamp(Math.floor((event.clientX-rect.left)/CELL),0,columns-1),
+          y:clamp(Math.floor((event.clientY-rect.top)/CELL),0,rows-1)
+        };
       }
-      canvas.addEventListener('pointerdown', e => {
-        if (e.button !== 0 || activeId !== null) return;
-        activeId = e.pointerId;
-        current = [point(e)];
-        lines.push(current);
-        canvas.setPointerCapture(e.pointerId);
+      function stampPath(from,to){
+        // Bresenham raster line: every pixel has hard, square edges.
+        let x=from.x,y=from.y;
+        const dx=Math.abs(to.x-from.x),dy=Math.abs(to.y-from.y);
+        const sx=x<to.x?1:-1,sy=y<to.y?1:-1;
+        let error=dx-dy;
+        for(;;){
+          stamps.add(key(x,y));
+          if(x===to.x&&y===to.y)break;
+          const e=error*2;
+          if(e>-dy){error-=dy;x+=sx}
+          if(e<dx){error+=dx;y+=sy}
+        }
         repaint();
+      }
+      if(hint&&fine.matches){
+        canvas.addEventListener('pointerenter',()=>hint.classList.add('is-visible'));
+        canvas.addEventListener('pointermove',event=>{
+          const bounds=hero.getBoundingClientRect();
+          hint.style.left=clamp(event.clientX-bounds.left,0,bounds.width-135)+'px';
+          hint.style.top=clamp(event.clientY-bounds.top,0,bounds.height-32)+'px';
+        },{passive:true});
+        canvas.addEventListener('pointerleave',()=>hint.classList.remove('is-visible'));
+      }
+      canvas.addEventListener('pointerdown',event=>{
+        if(event.button!==0||activeId!==null)return;
+        activeId=event.pointerId;
+        last=point(event);
+        stampPath(last,last);
+        try{canvas.setPointerCapture(activeId)}catch(_){}
       });
-      canvas.addEventListener('pointermove', e => {
-        if (e.pointerId !== activeId || !current) return;
-        const p = point(e), last = current[current.length - 1];
-        if (Math.hypot((p.x - last.x) * width, (p.y - last.y) * height) < 1.5) return;
-        current.push(p);
-        repaint();
+      canvas.addEventListener('pointermove',event=>{
+        if(event.pointerId!==activeId||!last)return;
+        const next=point(event);
+        if(next.x===last.x&&next.y===last.y)return;
+        stampPath(last,next);last=next;
       });
-      function stop(e) {
-        if (e.pointerId !== activeId) return;
-        activeId = null; current = null;
-        try {canvas.releasePointerCapture(e.pointerId);} catch (_) {}
+      function stop(event){
+        if(event.pointerId!==activeId)return;
+        activeId=null;last=null;
+        try{canvas.releasePointerCapture(event.pointerId)}catch(_){}
       }
-      canvas.addEventListener('pointerup', stop);
-      canvas.addEventListener('pointercancel', stop);
-      clear.addEventListener('click', () => {lines.length = 0; repaint();});
-      addEventListener('resize', resize, {passive:true});
-      new MutationObserver(repaint).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+      canvas.addEventListener('pointerup',stop);
+      canvas.addEventListener('pointercancel',stop);
+      clear.addEventListener('click',()=>{stamps.clear();repaint()});
+      addEventListener('resize',resize,{passive:true});
       resize();
     }
   }
