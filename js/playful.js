@@ -10,7 +10,7 @@
     if(ctx){
       // Each sampled pointer location stamps a crisp square pixel. Continuous
       // gestures are rasterized on the same grid, with no antialiased stroke.
-      const CELL=9;
+      const CELL=4;
       const stamps=new Set();
       let columns=1,rows=1,activeId=null,last=null;
       const key=(x,y)=>y*columns+x;
@@ -56,13 +56,17 @@
         const sx=x<to.x?1:-1,sy=y<to.y?1:-1;
         let error=dx-dy;
         for(;;){
-          stamps.add(key(x,y));
+          const pixel=key(x,y);
+          if(!stamps.has(pixel)){
+            stamps.add(pixel);
+            ctx.fillStyle='#141414';
+            ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
+          }
           if(x===to.x&&y===to.y)break;
           const e=error*2;
           if(e>-dy){error-=dy;x+=sx}
           if(e<dx){error+=dx;y+=sy}
         }
-        repaint();
       }
       if(hint&&fine.matches){
         canvas.addEventListener('pointerenter',()=>hint.classList.add('is-visible'));
