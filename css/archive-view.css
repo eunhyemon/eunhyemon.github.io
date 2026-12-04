@@ -980,3 +980,10 @@ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+5){
   max-height:clamp(100px,21svh,160px)!important
  }
 }
+
+/* The brackets are black in both states as well; only the underline indicates selection. */
+body.archive-modes .archive-switch .bracket,
+body.archive-modes .archive-switch[aria-pressed="false"] .bracket,
+body.archive-modes .archive-switch[aria-pressed="true"] .bracket{
+ color:#111!important;
+}
