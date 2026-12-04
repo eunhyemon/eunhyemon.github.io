@@ -158,3 +158,74 @@
   opacity:1!important;transform:none!important;transition:none!important
  }
 }
+
+/* V2: explicit close X and artwork-led reveal, independent of the fixed nav. */
+body.project-open #site-header .nav-close{
+ display:none!important;
+}
+.editorial-close-control{
+ position:fixed!important;
+ z-index:220!important;
+ top:clamp(16px,3.3vw,43px)!important;
+ right:clamp(17px,3.6vw,56px)!important;
+ width:38px;height:38px;
+ display:flex;align-items:center;justify-content:center;
+ padding:0!important;
+ appearance:none;border:0!important;border-radius:0!important;
+ background:rgba(255,255,255,.96)!important;
+ color:#111!important;mix-blend-mode:normal!important;
+ font-family:var(--archive-mono)!important;
+ font-size:30px!important;line-height:1!important;
+ font-weight:400!important;
+ cursor:pointer;isolation:isolate;
+ transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .24s!important
+}
+.editorial-close-control:hover{transform:rotate(90deg)!important}
+.editorial-close-control:focus-visible{
+ outline:1px solid #111!important;outline-offset:3px!important;
+}
+.project-overlay{
+ clip-path:inset(0 0 100% 0);
+ transition:clip-path .66s cubic-bezier(.75,0,.15,1),opacity .15s ease,visibility 0s linear .66s!important;
+}
+.project-overlay.is-visible{
+ clip-path:inset(0 0 0 0);
+ transition:clip-path .66s cubic-bezier(.75,0,.15,1),opacity .12s ease,visibility 0s!important;
+}
+/* The stage opens first; the central artwork then reveals; text follows. */
+.project-overlay .editorial-detail .project-overlay-cover{
+ position:relative!important;
+}
+.project-overlay .editorial-detail .project-overlay-cover img{
+ transform:translateY(26px) scale(.985);
+ opacity:0;
+ clip-path:inset(0 0 18% 0);
+ transition:transform .65s cubic-bezier(.18,.78,.15,1),
+            clip-path .65s cubic-bezier(.18,.78,.15,1),
+            opacity .55s ease!important;
+}
+.project-overlay.is-settled .editorial-detail .project-overlay-cover img{
+ transform:translateY(0) scale(1);
+ opacity:1;clip-path:inset(0);
+}
+.project-overlay.is-settled .editorial-detail .project-info{
+ transition-delay:.09s!important;
+}
+.project-overlay.is-settled .editorial-detail .project-extra{
+ transition-delay:.28s!important;
+}
+.project-overlay.is-settled .editorial-detail .project-overlay-content{
+ transition-delay:.35s!important;
+}
+@media(max-width:700px){
+ .editorial-close-control{right:15px!important;top:19px!important;width:36px;height:36px;font-size:28px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .project-overlay,.project-overlay.is-visible{
+  clip-path:none!important;transition:none!important;
+ }
+ .project-overlay .editorial-detail .project-overlay-cover img{
+  opacity:1!important;clip-path:none!important;transform:none!important;transition:none!important
+ }
+ .editorial-close-control{transition:none!important}
+}
