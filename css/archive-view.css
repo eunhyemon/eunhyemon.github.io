@@ -417,3 +417,99 @@ body.archive-modes:not(.archive-list) #work #projects .project:hover .cover img{
  }
  body.archive-modes:not(.archive-list) #work #projects .project .meta{display:none!important}
 }
+
+/* ARCHIVE list: source-inspired compact text index, images appear only on hover. */
+body.archive-modes.archive-list .page{
+ padding-top:clamp(110px,11.5vh,160px)!important;
+}
+body.archive-modes.archive-list .archive-toolbar{
+ margin-top:-90px!important;
+ margin-bottom:clamp(80px,12vh,130px)!important;
+}
+body.archive-modes.archive-list #work #projects.grid{
+ width:min(calc(100% - 20px),1080px)!important;
+ max-width:1080px!important;
+ padding-bottom:115px!important;
+ margin-inline:auto!important;
+}
+body.archive-modes.archive-list #work #projects .project,
+body.archive-modes.archive-list #work #projects .project:nth-child(n){
+ display:grid!important;
+ grid-template-columns:42px minmax(0,1fr)!important;
+ align-items:center!important;
+ gap:12px!important;
+ min-height:41px!important;
+ padding:7px 6px!important;
+ margin:0!important;
+ border:0!important;
+ border-bottom:1px solid #dededc!important;
+ background:transparent!important;
+ overflow:visible!important;
+ cursor:pointer;
+}
+body.archive-modes.archive-list #work #projects .project:first-child{
+ border-top:1px solid #dededc!important
+}
+body.archive-modes.archive-list #work #projects .project .archive-caption{
+ display:contents!important;
+}
+body.archive-modes.archive-list #work #projects .project .archive-number{
+ grid-column:1!important;
+ font:400 11px/1.25 var(--archive-mono)!important;
+ color:#777!important;
+}
+body.archive-modes.archive-list #work #projects .project .archive-title{
+ grid-column:2!important;
+ font:400 clamp(12px,1vw,14px)/1.35 var(--archive-mono)!important;
+ color:#181818!important;
+ letter-spacing:0!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+body.archive-modes.archive-list #work #projects .project:hover .archive-title,
+body.archive-modes.archive-list #work #projects .project:focus-visible .archive-title{
+ text-decoration:underline!important;
+ text-decoration-thickness:1px!important;
+ text-underline-offset:3px!important;
+}
+body.archive-modes.archive-list #work #projects .project .cover,
+body.archive-modes.archive-list #work #projects .project .archive-list-info,
+body.archive-modes.archive-list #work #projects .project .meta{
+ display:none!important;
+}
+.archive-hover-preview{
+ position:fixed;left:0;top:0;
+ width:clamp(150px,18vw,265px);height:clamp(150px,18vw,265px);
+ z-index:100;pointer-events:none;
+ opacity:0;visibility:hidden;
+ transform:translate3d(-999px,-999px,0);
+ transition:opacity .24s ease,visibility 0s linear .24s;
+ filter:drop-shadow(0 11px 16px rgba(0,0,0,.10));
+}
+.archive-hover-preview.is-visible{
+ opacity:1;visibility:visible;
+ transition:opacity .22s ease,visibility 0s
+}
+.archive-hover-preview img{
+ width:100%;height:100%;object-fit:contain;
+ background:transparent;
+}
+body.project-open .archive-hover-preview{display:none!important}
+@media(max-width:800px),(pointer:coarse){
+ body.archive-modes.archive-list .page{padding:105px 20px 80px!important}
+ body.archive-modes.archive-list .archive-toolbar{
+  margin:-77px auto 68px!important;
+ }
+ body.archive-modes.archive-list #work #projects.grid{
+  width:100%!important;max-width:none!important
+ }
+ body.archive-modes.archive-list #work #projects .project{
+  grid-template-columns:34px minmax(0,1fr)!important;
+  min-height:43px!important;padding:8px 0!important;
+ }
+ body.archive-modes.archive-list #work #projects .project .archive-title{
+  font-size:12px!important;
+ }
+ .archive-hover-preview{display:none!important}
+}
