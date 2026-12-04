@@ -12,6 +12,7 @@
   // The reference behaves like a camera moving across a larger canvas.
   // Keep images in the DOM (and project-overlay targets) while panning the board.
   const finePointer=matchMedia('(min-width:801px) and (pointer:fine)');
+  const touchCanvas=matchMedia('(max-width:800px), (pointer:coarse)');
   let pointerX=.5,pointerY=.5,panX=0,panY=0,panRaf=0;
   const panRange=()=>({
     x:Math.max(0,board.offsetWidth-window.innerWidth),
@@ -40,6 +41,55 @@
     pointerY=Math.max(0,Math.min(1,event.clientY/window.innerHeight));
     schedulePan();
   },{passive:true});
+  // Finger drag moves the entire canvas. A short tap still opens its project.
+  let gesture=null;
+  let suppressClick=false;
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  board.addEventListener('pointerdown',e=>{
+    if(lastMode!=='grid'||!touchCanvas.matches||document.body.classList.contains('project-open'))return;
+    if(e.button!==0||!e.isPrimary||gesture)return;
+    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,panX,panY,moved:false};
+  });
+  board.addEventListener('pointermove',e=>{
+    const g=gesture;
+    if(!g||g.id!==e.pointerId)return;
+    const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.moved&&Math.hypot(dx,dy)<7)return;
+    if(!g.moved){
+      g.moved=true;
+      board.classList.add('is-touch-panning');
+      try{board.setPointerCapture(e.pointerId)}catch(_){}
+    }
+    e.preventDefault();
+    const range=panRange();
+    panX=clamp(g.panX+dx,-range.x,0);
+    panY=clamp(g.panY+dy,-range.y,0);
+    board.style.setProperty('--pan-x',panX.toFixed(2)+'px');
+    board.style.setProperty('--pan-y',panY.toFixed(2)+'px');
+    pointerX=range.x>0?-panX/range.x:.5;
+    pointerY=range.y>0?-panY/range.y:.5;
+  },{passive:false});
+  function endTouch(e){
+    const g=gesture;
+    if(!g||g.id!==e.pointerId)return;
+    if(g.moved){
+      suppressClick=true;
+      // Captured pointer clicks must not activate the underlying project.
+      setTimeout(()=>{suppressClick=false},90);
+    }
+    board.classList.remove('is-touch-panning');
+    if(g.moved)try{board.releasePointerCapture(e.pointerId)}catch(_){}
+    gesture=null;
+  }
+  board.addEventListener('pointerup',endTouch);
+  board.addEventListener('pointercancel',endTouch);
+  board.addEventListener('click',e=>{
+    if(!suppressClick)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    suppressClick=false;
+  },true);
+  // Allow dragging from empty canvas as well as from the image cards.
+  board.addEventListener('dragstart',e=>e.preventDefault());
   window.addEventListener('resize',schedulePan,{passive:true});
   window.addEventListener('pageshow',schedulePan);
   function animate(){
@@ -60,7 +110,7 @@
     buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.archiveMode===mode)));
     lastMode=mode;
     try{sessionStorage.setItem(storageKey,mode)}catch(_){}
-    if(mode==='grid'&&finePointer.matches){
+    if(mode==='grid'){
       // Start centered; moving the pointer steers the whole archive horizontally and vertically.
       const range=panRange();
       panX=-range.x*pointerX;panY=-range.y*pointerY;
