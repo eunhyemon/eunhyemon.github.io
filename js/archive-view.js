@@ -5,6 +5,59 @@
   if(!board||!group)return;
   const buttons=[...group.querySelectorAll('[data-archive-mode]')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  // Hover-only artwork preview for the text-first LIST archive.
+  // A body-level element avoids clipping and transform stacking contexts.
+  const preview=document.createElement('div');
+  preview.className='archive-hover-preview';
+  preview.setAttribute('aria-hidden','true');
+  const previewImage=document.createElement('img');
+  previewImage.alt='';previewImage.draggable=false;
+  preview.appendChild(previewImage);
+  document.body.appendChild(preview);
+  let hoveredCard=null,previewFrame=0,mouseX=0,mouseY=0,shownX=0,shownY=0;
+  function hidePreview(){
+    hoveredCard=null;
+    preview.classList.remove('is-visible');
+  }
+  function previewTick(){
+    previewFrame=0;
+    if(!hoveredCard)return;
+    const box=preview.getBoundingClientRect();
+    const width=box.width||220,height=box.height||220;
+    const preferredX=mouseX+28;
+    const preferredY=mouseY-height*.48;
+    const targetX=Math.min(window.innerWidth-width-12,Math.max(12,preferredX));
+    const targetY=Math.min(window.innerHeight-height-12,Math.max(12,preferredY));
+    shownX+=(targetX-shownX)*.27;
+    shownY+=(targetY-shownY)*.27;
+    preview.style.transform='translate3d('+shownX.toFixed(1)+'px,'+shownY.toFixed(1)+'px,0)';
+    if(Math.abs(targetX-shownX)+Math.abs(targetY-shownY)>1)previewFrame=requestAnimationFrame(previewTick);
+  }
+  function showPreview(card,e){
+    if(lastMode!=='list'||document.body.classList.contains('project-open')||matchMedia('(hover:none)').matches)return;
+    const image=card.querySelector('.cover img');
+    if(!image)return;
+    if(hoveredCard!==card){
+      hoveredCard=card;
+      previewImage.src=image.currentSrc||image.src;
+      preview.classList.add('is-visible');
+      shownX=e.clientX+22;shownY=e.clientY-100;
+    }
+    mouseX=e.clientX;mouseY=e.clientY;
+    if(!previewFrame)previewFrame=requestAnimationFrame(previewTick);
+  }
+  board.addEventListener('pointerover',e=>{
+    const card=e.target.closest('.project');
+    if(card&&board.contains(card))showPreview(card,e);
+  });
+  board.addEventListener('pointermove',e=>{
+    const card=e.target.closest('.project');
+    if(card&&board.contains(card))showPreview(card,e);
+    else hidePreview();
+  },{passive:true});
+  board.addEventListener('pointerleave',hidePreview);
+  board.addEventListener('focusout',hidePreview);
+  window.addEventListener('blur',hidePreview);
   const storageKey='hailey_archive_view_v1';
   let lastMode='grid';
   try{lastMode=sessionStorage.getItem(storageKey)==='list'?'list':'grid'}catch(_){}
@@ -105,6 +158,7 @@
   }
   function setMode(mode,initial=false){
     if(mode!=='grid'&&mode!=='list')return;
+    hidePreview();
     document.body.classList.toggle('archive-list',mode==='list');
     board.dataset.archiveView=mode;
     buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.archiveMode===mode)));
@@ -133,6 +187,7 @@
   }));
   setMode(lastMode,true);
   function refresh(){
+    hidePreview();
     const cards=[...board.querySelectorAll('.project')];
     const counter=document.querySelector('.archive-count');
     if(counter){
