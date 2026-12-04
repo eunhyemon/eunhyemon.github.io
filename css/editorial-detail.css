@@ -380,3 +380,12 @@ body.project-open #site-header .nav-close{
     transition:none!important;
   }
 }
+
+/* Match the small edge gutters of HAILEY, GRID, LIST and ABOUT. */
+.editorial-close-control{
+ top:var(--portfolio-nav-top,16px)!important;
+ right:var(--portfolio-edge,18px)!important;
+}
+@media(max-width:750px){
+ .editorial-close-control{top:14px!important;right:14px!important}
+}
