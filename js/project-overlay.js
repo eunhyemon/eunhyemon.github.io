@@ -102,7 +102,7 @@
    closeButton.type='button';
    closeButton.className='editorial-close-control';
    closeButton.setAttribute('aria-label','프로젝트 닫기');
-   closeButton.innerHTML='<span aria-hidden="true">×</span>';
+   closeButton.innerHTML='<span aria-hidden="true">X</span>';
    closeButton.addEventListener('click',close);
    document.body.appendChild(closeButton);
    const targetImage=overlay.querySelector('.project-overlay-cover img');
