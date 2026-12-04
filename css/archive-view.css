@@ -513,3 +513,23 @@ body.project-open .archive-hover-preview{display:none!important}
  }
  .archive-hover-preview{display:none!important}
 }
+
+/* Restore the top-right ABOUT: blend the header as one layer so white text
+   in a transparent fixed header does not disappear on a white background. */
+#site-header{
+ mix-blend-mode:difference!important;
+ isolation:auto!important;
+}
+#site-header .logo,#site-header nav a,
+#site-header .logo:hover,#site-header nav a:hover,
+#site-header .logo:focus-visible,#site-header nav a:focus-visible{
+ mix-blend-mode:normal!important;
+ color:#fff!important;
+ opacity:1!important;
+}
+body:not(.project-open):not(.project-detail-page) #site-header .nav-about{
+ display:inline-flex!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+ z-index:82!important;
+}
