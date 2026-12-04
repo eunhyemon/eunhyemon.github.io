@@ -52,9 +52,8 @@
    el.setAttribute('aria-modal','true');
    el.setAttribute('aria-label',project.title+' project detail');
    el.innerHTML='<div class="project-overlay-scroll"><div class="project-overlay-inner project-split editorial-detail">'+
-    '<aside class="project-info"><div class="project-heading"><small>STORY <span class="editorial-mark">[ - ]</span></small>'+
+    '<aside class="project-info"><div class="project-heading">'+
     '<h1>'+esc(project.title)+'</h1>'+
-    '<p class="editorial-section-label">'+esc(project.category||'WORK')+'</p>'+
     (project.summary?'<p class="project-summary">'+esc(project.summary)+'</p>':'')+
     (channel&&channel.startsWith('https://')?'<p class="project-channel"><a href="'+esc(channel)+'" target="_blank" rel="noopener noreferrer">VIEW CHANNEL ↗</a></p>':'')+
     '</div></aside>'+
