@@ -63,89 +63,97 @@
   let lastMode='grid';
   try{lastMode=sessionStorage.getItem(storageKey)==='list'?'list':'grid'}catch(_){}
   let animationTimer=0;
-  // The reference behaves like a camera moving across a larger canvas.
-  // Keep images in the DOM (and project-overlay targets) while panning the board.
-  const finePointer=matchMedia('(min-width:801px) and (pointer:fine)');
-  const touchCanvas=matchMedia('(max-width:800px), (pointer:coarse)');
-  let pointerX=.5,pointerY=.5,panX=0,panY=0,panRaf=0;
-  const panRange=()=>({
-    x:Math.max(0,board.offsetWidth-window.innerWidth),
-    y:Math.max(0,board.offsetHeight-window.innerHeight)
-  });
-  function panFrame(){
-    panRaf=0;
-    if(lastMode!=='grid'||!finePointer.matches||document.body.classList.contains('project-open'))return;
-    const range=panRange();
-    const targetX=-range.x*pointerX;
-    const targetY=-range.y*pointerY;
-    if(reduced.matches){
-      panX=targetX;panY=targetY;
-    }else{
-      panX+=(targetX-panX)*.075;
-      panY+=(targetY-panY)*.075;
+  // A finite one-screen collage replaces the oversized scrolling/panning canvas.
+  // Every project stays visible; individual artworks can be moved within the frame.
+  let moving=null;
+  let swallowNextClick=false;
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  const isGrid=()=>lastMode==='grid'&&!document.body.classList.contains('project-open');
+  function layoutScatter(){
+    const cards=[...board.querySelectorAll('.project')];
+    const mobile=window.matchMedia('(max-width:750px)').matches;
+    if(cards.length<=5){
+      cards.forEach(card=>{
+        card.style.removeProperty('--spot-x');
+        card.style.removeProperty('--spot-y');
+        card.style.removeProperty('--spot-w');
+        card.style.removeProperty('--item-max-h');
+      });
+      return;
     }
-    board.style.setProperty('--pan-x',panX.toFixed(2)+'px');
-    board.style.setProperty('--pan-y',panY.toFixed(2)+'px');
-    if(!reduced.matches&&Math.abs(targetX-panX)+Math.abs(targetY-panY)>.45)panRaf=requestAnimationFrame(panFrame);
+    // For future projects, use a mildly staggered mosaic that also fits a viewport.
+    const cols=mobile?Math.max(2,Math.ceil(Math.sqrt(cards.length*.74))):Math.max(3,Math.ceil(Math.sqrt(cards.length*1.8)));
+    const rows=Math.ceil(cards.length/cols);
+    const cellWidth=100/cols,cellHeight=100/rows;
+    const size=Math.min(mobile?33:20,cellWidth*.71);
+    cards.forEach((card,i)=>{
+      const col=i%cols,row=Math.floor(i/cols);
+      const x=col*cellWidth+(cellWidth-size)*(.40+((i*3)%4)*.06);
+      const y=row*cellHeight+cellHeight*(.08+((i*5)%3)*.04);
+      card.style.setProperty('--spot-x',x.toFixed(2)+'%');
+      card.style.setProperty('--spot-y',y.toFixed(2)+'%');
+      card.style.setProperty('--spot-w',size.toFixed(2)+'vw');
+      card.style.setProperty('--item-max-h','min(21vh,calc((100svh - 150px) / '+rows+' - 24px))');
+    });
   }
-  function schedulePan(){if(!panRaf)panRaf=requestAnimationFrame(panFrame)}
-  window.addEventListener('pointermove',event=>{
-    if(!finePointer.matches||document.body.classList.contains('project-open'))return;
-    pointerX=Math.max(0,Math.min(1,event.clientX/window.innerWidth));
-    pointerY=Math.max(0,Math.min(1,event.clientY/window.innerHeight));
-    schedulePan();
-  },{passive:true});
-  // Finger drag moves the entire canvas. A short tap still opens its project.
-  let gesture=null;
-  let suppressClick=false;
-  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  board.addEventListener('dragstart',e=>e.preventDefault());
   board.addEventListener('pointerdown',e=>{
-    if(lastMode!=='grid'||!touchCanvas.matches||document.body.classList.contains('project-open'))return;
-    if(e.button!==0||!e.isPrimary||gesture)return;
-    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,panX,panY,moved:false};
+    if(!isGrid()||e.button!==0||!e.isPrimary||moving)return;
+    const card=e.target.closest('.project');
+    if(!card||!board.contains(card))return;
+    moving={
+      id:e.pointerId,card,
+      x:e.clientX,y:e.clientY,
+      left:card.getBoundingClientRect().left-board.getBoundingClientRect().left,
+      top:card.getBoundingClientRect().top-board.getBoundingClientRect().top,
+      active:false
+    };
   });
   board.addEventListener('pointermove',e=>{
-    const g=gesture;
-    if(!g||g.id!==e.pointerId)return;
+    const g=moving;
+    if(!g||g.id!==e.pointerId||!isGrid())return;
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
-    if(!g.moved&&Math.hypot(dx,dy)<7)return;
-    if(!g.moved){
-      g.moved=true;
-      board.classList.add('is-touch-panning');
-      try{board.setPointerCapture(e.pointerId)}catch(_){}
+    if(!g.active&&Math.hypot(dx,dy)<8)return;
+    if(!g.active){
+      g.active=true;
+      g.card.classList.add('is-collage-dragging');
+      try{g.card.setPointerCapture(e.pointerId)}catch(_){}
     }
     e.preventDefault();
-    const range=panRange();
-    panX=clamp(g.panX+dx,-range.x,0);
-    panY=clamp(g.panY+dy,-range.y,0);
-    board.style.setProperty('--pan-x',panX.toFixed(2)+'px');
-    board.style.setProperty('--pan-y',panY.toFixed(2)+'px');
-    pointerX=range.x>0?-panX/range.x:.5;
-    pointerY=range.y>0?-panY/range.y:.5;
+    const area=board.getBoundingClientRect();
+    const rect=g.card.getBoundingClientRect();
+    const x=clamp(g.left+dx,0,Math.max(0,area.width-rect.width));
+    const y=clamp(g.top+dy,0,Math.max(0,area.height-rect.height));
+    g.card.style.setProperty('--free-x',x.toFixed(1)+'px');
+    g.card.style.setProperty('--free-y',y.toFixed(1)+'px');
   },{passive:false});
-  function endTouch(e){
-    const g=gesture;
+  function finishDrag(e){
+    const g=moving;
     if(!g||g.id!==e.pointerId)return;
-    if(g.moved){
-      suppressClick=true;
-      // Captured pointer clicks must not activate the underlying project.
-      setTimeout(()=>{suppressClick=false},90);
+    if(g.active){
+      swallowNextClick=true;
+      setTimeout(()=>{swallowNextClick=false},120);
+      g.card.classList.remove('is-collage-dragging');
+      try{g.card.releasePointerCapture(e.pointerId)}catch(_){}
     }
-    board.classList.remove('is-touch-panning');
-    if(g.moved)try{board.releasePointerCapture(e.pointerId)}catch(_){}
-    gesture=null;
+    moving=null;
   }
-  board.addEventListener('pointerup',endTouch);
-  board.addEventListener('pointercancel',endTouch);
+  board.addEventListener('pointerup',finishDrag);
+  board.addEventListener('pointercancel',finishDrag);
   board.addEventListener('click',e=>{
-    if(!suppressClick)return;
-    e.preventDefault();e.stopImmediatePropagation();
-    suppressClick=false;
+    if(!swallowNextClick)return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    swallowNextClick=false;
   },true);
-  // Allow dragging from empty canvas as well as from the image cards.
-  board.addEventListener('dragstart',e=>e.preventDefault());
-  window.addEventListener('resize',schedulePan,{passive:true});
-  window.addEventListener('pageshow',schedulePan);
+  window.addEventListener('resize',()=>{
+    // Any manually moved artwork returns to its fitted position on a resize.
+    board.querySelectorAll('.project').forEach(card=>{
+      card.style.removeProperty('--free-x');
+      card.style.removeProperty('--free-y');
+    });
+    layoutScatter();
+  },{passive:true});
   function animate(){
     if(reduced.matches)return;
     const cards=[...board.querySelectorAll('.project')];
@@ -165,18 +173,9 @@
     buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.archiveMode===mode)));
     lastMode=mode;
     try{sessionStorage.setItem(storageKey,mode)}catch(_){}
-    if(mode==='grid'){
-      // Start centered; moving the pointer steers the whole archive horizontally and vertically.
-      const range=panRange();
-      panX=-range.x*pointerX;panY=-range.y*pointerY;
-      board.style.setProperty('--pan-x',panX+'px');
-      board.style.setProperty('--pan-y',panY+'px');
-      schedulePan();
-    }else{
-      cancelAnimationFrame(panRaf);panRaf=0;
-      board.style.removeProperty('--pan-x');
-      board.style.removeProperty('--pan-y');
-    }
+    board.style.removeProperty('--pan-x');
+    board.style.removeProperty('--pan-y');
+    if(mode==='grid')layoutScatter();
     if(!initial){
       window.scrollTo({top:0,behavior:'instant'});
       animate();
@@ -189,6 +188,7 @@
   setMode(lastMode,true);
   function refresh(){
     hidePreview();
+    layoutScatter();
     const cards=[...board.querySelectorAll('.project')];
     const counter=document.querySelector('.archive-count');
     if(counter){
