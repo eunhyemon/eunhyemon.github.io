@@ -229,3 +229,26 @@ body.project-open #site-header .nav-close{
  }
  .editorial-close-control{transition:none!important}
 }
+
+/* A small typographic close control, consistent with MonoBlaze navigation. */
+.editorial-close-control,
+.editorial-close-control span{
+ font-family:var(--archive-mono)!important;
+ font-weight:400!important;
+ font-size:15px!important;
+ letter-spacing:0!important;
+ line-height:1!important;
+}
+.editorial-close-control{
+ background:transparent!important;
+ width:42px!important;height:42px!important;
+ transform:none!important;
+}
+.editorial-close-control:hover{
+ transform:none!important;
+ opacity:.55!important;
+}
+@media(max-width:700px){
+ .editorial-close-control,
+ .editorial-close-control span{font-size:14px!important}
+}
