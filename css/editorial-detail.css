@@ -261,3 +261,20 @@ body.project-open #site-header .nav-close{
 .project-pager a span{
  text-transform:uppercase!important;
 }
+
+/* Compact editorial heading: project name replaces STORY, summary follows directly. */
+.project-overlay .editorial-detail .project-heading h1{
+ font-size:clamp(13px,1.15vw,17px)!important;
+ letter-spacing:-.045em!important;
+ text-transform:uppercase!important;
+ margin:0 0 19px!important;
+ line-height:1.4!important;
+}
+.project-overlay .editorial-detail .project-summary{
+ margin:0 0 28px!important;
+}
+@media(max-width:700px){
+ .project-overlay .editorial-detail .project-heading h1{
+  margin:0 0 13px!important;
+ }
+}
