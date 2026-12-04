@@ -3,6 +3,8 @@
 (() => {
   const board = document.getElementById('projects');
   if (!board) return;
+  // Editorial GRID/LIST archive owns layout and pointer interactions on this page.
+  if (document.body.classList.contains('archive-modes')) return;
   const desktop = matchMedia('(min-width: 801px) and (pointer: fine)');
   const slots = [
     {x: 6, y: 28, w: 26, r: -5},
