@@ -200,3 +200,12 @@ body.archive-modes.project-open .archive-count{visibility:hidden}
  body.archive-modes #work #projects .project .archive-caption{font-size:10px;gap:7px;margin-bottom:8px}
  body.archive-modes .archive-toolbar{margin-bottom:62px}
 }
+
+/* Animate the text nodes themselves: LIST uses display:contents for its label wrapper. */
+@media(prefers-reduced-motion:no-preference){
+ body.archive-modes #work #projects.is-changing .project .archive-number,
+ body.archive-modes #work #projects.is-changing .project .archive-title{
+  animation:archive-text-enter .63s cubic-bezier(.2,.76,.2,1) both;
+  animation-delay:calc(var(--archive-delay,0ms) + 75ms)
+ }
+}
