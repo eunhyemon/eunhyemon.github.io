@@ -542,3 +542,123 @@ body.archive-modes #work-drag-hint{
   text-transform:uppercase!important;
 }
 body.archive-modes .archive-count{display:none!important}
+
+/* FULL-BLEED ARCHIVE LIST: centered names, no row boundaries, ink inversion. */
+body.archive-modes.archive-list .page{
+ width:100%!important;
+ padding:clamp(98px,11vh,150px) 0 70px!important;
+}
+body.archive-modes.archive-list #work{
+ width:100%!important;
+ max-width:none!important;
+ margin:0!important;
+ padding:0!important;
+ overflow:visible!important;
+}
+body.archive-modes.archive-list .archive-toolbar{
+ margin:calc(-1 * clamp(75px,8vh,110px)) auto clamp(52px,9vh,105px)!important;
+}
+body.archive-modes.archive-list #work #projects.grid{
+ position:relative!important;
+ left:0!important;
+ transform:none!important;
+ display:block!important;
+ width:100vw!important;max-width:none!important;
+ margin:0!important;
+ padding:0 0 100px!important;
+ overflow:visible!important;
+}
+body.archive-modes.archive-list #work #projects .project,
+body.archive-modes.archive-list #work #projects .project:nth-child(n),
+body.archive-modes.archive-list #work #projects .project:first-child,
+body.archive-modes.archive-list #work #projects .project:last-child{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100vw!important;
+ max-width:none!important;
+ height:32px!important;
+ min-height:32px!important;
+ margin:0!important;padding:0 16px!important;
+ gap:0!important;
+ border:none!important;
+ box-shadow:none!important;
+ border-radius:0!important;
+ background:#fff!important;
+ color:#111!important;
+ transition:background-color .15s ease,color .15s ease!important;
+}
+body.archive-modes.archive-list #work #projects .project .archive-caption{
+ display:flex!important;
+ align-items:center!important;justify-content:center!important;
+ width:100%!important;
+ margin:0!important;
+ text-align:center!important;
+ gap:0!important;
+ pointer-events:none;
+}
+body.archive-modes.archive-list #work #projects .project .archive-number{
+ display:none!important;
+}
+body.archive-modes.archive-list #work #projects .project .archive-title{
+ display:block!important;
+ grid-column:auto!important;
+ flex:none!important;
+ max-width:100%!important;
+ margin:0!important;
+ color:inherit!important;
+ font:400 clamp(12px,1vw,16px)/1.3 var(--archive-mono)!important;
+ text-align:center!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ text-decoration:none!important;
+ text-transform:uppercase!important;
+ letter-spacing:0!important;
+ transition:none!important;
+}
+body.archive-modes.archive-list #work #projects .project:hover,
+body.archive-modes.archive-list #work #projects .project:focus-visible{
+ background:#151515!important;
+ color:#fff!important;
+ outline:none!important;
+}
+body.archive-modes.archive-list #work #projects .project:hover .archive-title,
+body.archive-modes.archive-list #work #projects .project:focus-visible .archive-title{
+ color:#fff!important;
+ text-decoration:none!important;
+}
+body.archive-modes.archive-list #work #projects .project .cover,
+body.archive-modes.archive-list #work #projects .project .archive-list-info,
+body.archive-modes.archive-list #work #projects .project .meta{
+ display:none!important;
+}
+.archive-hover-preview{
+ filter:none!important;
+ width:clamp(120px,9vw,155px)!important;
+ height:clamp(120px,9vw,155px)!important;
+ box-shadow:none!important;
+ border:none!important;background:none!important;
+}
+.archive-hover-preview img{
+ filter:none!important;
+ box-shadow:none!important;
+ border:0!important;
+}
+@media(max-width:800px),(pointer:coarse){
+ body.archive-modes.archive-list .page{
+  padding:105px 0 70px!important;
+ }
+ body.archive-modes.archive-list .archive-toolbar{
+  margin:-82px auto 70px!important;
+ }
+ body.archive-modes.archive-list #work #projects .project,
+ body.archive-modes.archive-list #work #projects .project:nth-child(n){
+  width:100vw!important;
+  min-height:35px!important;height:35px!important;
+  padding:0 16px!important;
+ }
+ body.archive-modes.archive-list #work #projects .project .archive-title{
+  font-size:12px!important;
+ }
+}
