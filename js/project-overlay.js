@@ -93,12 +93,12 @@
    try{const items=await projectsPromise;project=items.find(p=>p.slug===slug)}catch(_){}
    if(!project){busy=false;location.href='project.html?slug='+encodeURIComponent(slug);return}
    const thumb=card?.querySelector('.cover img')||null;
-   // LIST is a text index: opening it should never fly an invisible thumbnail
-   // toward the middle. Direct links also enter without an image-flight tween.
-   const fromList=document.body.classList.contains('archive-list')||!thumb;
+   // Both GRID and LIST now open the detail as an in-place overlay,
+   // without expanding the clicked artwork. Direct links behave the same.
+   const useSeamlessTransition=true; // GRID and LIST both open without image expansion.
    activeCard=card;activeSlug=slug;
    overlay=createOverlay(project,thumb?.currentSrc||project.thumbnail);
-   if(fromList)overlay.classList.add('from-list');
+   if(useSeamlessTransition)overlay.classList.add('from-list');
    document.body.appendChild(overlay);
    // Separate, always-visible close control: not affected by the header's blend mode.
    closeButton=document.createElement('button');
@@ -109,23 +109,22 @@
    closeButton.addEventListener('click',close);
    document.body.appendChild(closeButton);
    const targetImage=overlay.querySelector('.project-overlay-cover img');
-   targetImage.style.visibility=fromList?'visible':'hidden';
-   // LIST: fade the whole detail in place. GRID: retain the subtler shared
-   // artwork movement. No actual navigation or document reload takes place.
-   const source=fromList?null:thumb?.getBoundingClientRect();
-   if(!fromList&&!targetImage.complete&&targetImage.decode){
+   targetImage.style.visibility=useSeamlessTransition?'visible':'hidden';
+   // Fade the whole detail in place in every view, without reloading the page.
+   const source=useSeamlessTransition?null:thumb?.getBoundingClientRect();
+   if(!useSeamlessTransition&&!targetImage.complete&&targetImage.decode){
      try { await Promise.race([targetImage.decode().catch(()=>{}),new Promise(done=>setTimeout(done,700))]); } catch(_){}
    }
-   const target=fromList?null:targetImage.getBoundingClientRect();
+   const target=useSeamlessTransition?null:targetImage.getBoundingClientRect();
    document.body.classList.add('project-open');
    void overlay.offsetWidth;
    requestAnimationFrame(()=>{
      if(!overlay)return;
      overlay.classList.add('is-visible');
-     if(fromList)overlay.classList.add('is-settled');
+     if(useSeamlessTransition)overlay.classList.add('is-settled');
    });
    if(push)history.pushState({haileyOverlay:true,slug},'', 'index.html?slug='+encodeURIComponent(slug));
-   if(fromList){
+   if(useSeamlessTransition){
      busy=false;
      if(push)closeButton?.focus({preventScroll:true});
      return;
@@ -146,14 +145,14 @@
    busy=true;
    const el=overlay;
    el.classList.remove('is-settled');
-   const fromList=el.classList.contains('from-list');
+   const useSeamlessTransition=el.classList.contains('from-list');
    const img=el.querySelector('.project-overlay-cover img');
    const thumb=activeCard?.querySelector('.cover img');
-   const from=!fromList?img?.getBoundingClientRect():null;
-   const to=!fromList?thumb?.getBoundingClientRect():null;
+   const from=!useSeamlessTransition?img?.getBoundingClientRect():null;
+   const to=!useSeamlessTransition?thumb?.getBoundingClientRect():null;
    el.querySelector('.project-overlay-scroll').scrollTop=0;
    el.classList.remove('is-visible');
-   if(fromList){
+   if(useSeamlessTransition){
      await new Promise(done=>setTimeout(done,reduced.matches?0:270));
    }else if(img&&thumb&&from&&to&&to.width>0){
      await tween(img,from,to,420);
