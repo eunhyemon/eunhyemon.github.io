@@ -24,8 +24,9 @@
     if(!hoveredCard)return;
     const box=preview.getBoundingClientRect();
     const width=box.width||220,height=box.height||220;
-    const preferredX=mouseX+28;
-    const preferredY=mouseY-height*.48;
+    // Reference archive: preview floats at the right edge, aligned to hovered row.
+    const preferredX=window.innerWidth-width-Math.max(20,window.innerWidth*.06);
+    const preferredY=mouseY-height*.55;
     const targetX=Math.min(window.innerWidth-width-12,Math.max(12,preferredX));
     const targetY=Math.min(window.innerHeight-height-12,Math.max(12,preferredY));
     shownX+=(targetX-shownX)*.27;
@@ -41,7 +42,7 @@
       hoveredCard=card;
       previewImage.src=image.currentSrc||image.src;
       preview.classList.add('is-visible');
-      shownX=e.clientX+22;shownY=e.clientY-100;
+      shownX=window.innerWidth-(preview.offsetWidth||150)-Math.max(20,window.innerWidth*.06);shownY=e.clientY-(preview.offsetHeight||150)*.55;
     }
     mouseX=e.clientX;mouseY=e.clientY;
     if(!previewFrame)previewFrame=requestAnimationFrame(previewTick);
