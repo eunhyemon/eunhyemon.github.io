@@ -746,3 +746,237 @@ body.archive-modes .archive-switch .bracket{margin:0 6px!important}
   }
   body.archive-modes .archive-switch .bracket{margin:0 3px!important}
 }
+
+/* 2026-12-04 — edge-to-edge navigation and a one-screen, freely placed collage. */
+:root{
+  --portfolio-nav-top:clamp(13px,1.45vw,22px);
+  --portfolio-edge:clamp(13px,1.45vw,22px);
+  --collage-inset-top:clamp(68px,9vh,100px);
+  --collage-inset-bottom:clamp(60px,8vh,85px);
+}
+#site-header .logo{
+  top:var(--portfolio-nav-top)!important;
+  left:var(--portfolio-edge)!important;
+  right:auto!important;
+  bottom:auto!important;
+  line-height:1.2!important;
+}
+#site-header nav .nav-about,
+#site-header nav a:nth-of-type(1){
+  top:var(--portfolio-nav-top)!important;
+  right:var(--portfolio-edge)!important;
+  left:auto!important;
+  bottom:auto!important;
+  line-height:1.2!important;
+}
+#site-header nav .nav-contact,
+#site-header nav a:nth-of-type(2){
+  right:var(--portfolio-edge)!important;
+  bottom:var(--portfolio-edge)!important;
+  top:auto!important;
+  left:auto!important;
+}
+#site-header nav .nav-close,
+#site-header nav a:nth-of-type(3){
+  top:var(--portfolio-nav-top)!important;
+  right:var(--portfolio-edge)!important;
+  left:auto!important;
+  bottom:auto!important;
+}
+body.archive-modes .archive-toolbar,
+body.archive-modes.archive-list .archive-toolbar,
+body.archive-modes:not(.archive-list) .archive-toolbar{
+  top:var(--portfolio-nav-top)!important;
+  margin:0!important;
+}
+body.archive-modes .archive-switch,
+body.archive-modes .archive-switch[aria-pressed="true"],
+body.archive-modes .archive-switch[aria-pressed="false"],
+body.archive-modes .archive-switch:hover{
+  color:#111!important;
+}
+body.archive-modes .archive-switch[aria-pressed="true"] .mode-label{
+  text-decoration:underline!important;
+  text-decoration-thickness:1px!important;
+  text-underline-offset:4px!important;
+}
+body.archive-modes .archive-switch[aria-pressed="false"] .mode-label{
+  text-decoration:none!important;
+}
+/* This viewport is the whole GRID. No mouse panning or browser scroll is needed. */
+body.archive-modes:not(.archive-list),
+body.archive-modes:not(.archive-list) .page,
+body.archive-modes:not(.archive-list) #work{
+  width:100%!important;
+  height:100svh!important;
+  min-height:0!important;
+  max-height:100svh!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+body.archive-modes:not(.archive-list) .page{
+  position:relative!important;
+  padding:0!important;
+  margin:0!important;
+}
+body.archive-modes:not(.archive-list) #work{
+  display:block!important;
+  position:relative!important;
+  padding:0!important;
+  margin:0!important;
+}
+body.archive-modes:not(.archive-list) #work #projects.grid{
+  position:absolute!important;
+  display:block!important;
+  top:var(--collage-inset-top)!important;
+  bottom:auto!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:calc(100svh - var(--collage-inset-top) - var(--collage-inset-bottom))!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:visible!important;
+  transform:none!important;
+  will-change:auto!important;
+  touch-action:auto!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project,
+body.archive-modes:not(.archive-list) #work #projects .project:nth-child(n),
+body.archive-modes:not(.archive-list) #work #projects .project:hover{
+  position:absolute!important;
+  display:block!important;
+  top:var(--free-y,var(--spot-y,12%))!important;
+  left:var(--free-x,var(--spot-x,10%))!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:var(--spot-w,clamp(130px,17vw,230px))!important;
+  min-width:0!important;
+  max-width:min(40vw,300px)!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  transform:none!important;
+  transition:none!important;
+  rotate:none!important;
+  float:none!important;
+  cursor:grab!important;
+  touch-action:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project.is-collage-dragging{
+  cursor:grabbing!important;
+  z-index:20!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project .archive-caption,
+body.archive-modes:not(.archive-list) #work #projects .project:hover .archive-caption{
+  display:flex!important;
+  gap:7px!important;
+  margin-bottom:8px!important;
+  height:auto!important;
+  font:400 clamp(10px,.81vw,12px)/1.3 var(--archive-mono)!important;
+  transform:none!important;
+  pointer-events:none!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project .cover,
+body.archive-modes:not(.archive-list) #work #projects .project:hover .cover{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  overflow:visible!important;
+  background:transparent!important;
+  border:0!important;
+  transform:none!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project .cover img,
+body.archive-modes:not(.archive-list) #work #projects .project:hover .cover img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:var(--item-max-h,clamp(115px,23vh,230px))!important;
+  aspect-ratio:auto!important;
+  object-fit:contain!important;
+  object-position:left top!important;
+  transform:none!important;
+  scale:1!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+  -webkit-user-drag:none!important;
+}
+/* Deliberately irregular locations, distinct artwork proportions, all in view. */
+body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+1){
+  --spot-x:7%;--spot-y:16%;--spot-w:clamp(155px,19vw,275px)
+}
+body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+2){
+  --spot-x:42%;--spot-y:3%;--spot-w:clamp(140px,16vw,235px)
+}
+body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+3){
+  --spot-x:78%;--spot-y:19%;--spot-w:clamp(135px,17vw,235px)
+}
+body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+4){
+  --spot-x:24%;--spot-y:65%;--spot-w:clamp(145px,18vw,260px)
+}
+body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+5){
+  --spot-x:65%;--spot-y:65%;--spot-w:clamp(145px,18vw,255px)
+}
+@media(max-width:750px){
+ :root{
+  --portfolio-nav-top:14px;
+  --portfolio-edge:14px;
+  --collage-inset-top:68px;
+  --collage-inset-bottom:58px;
+ }
+ #site-header .logo{left:14px!important;top:14px!important}
+ #site-header nav .nav-about,
+ #site-header nav a:nth-of-type(1){right:14px!important;top:14px!important}
+ #site-header nav .nav-contact,
+ #site-header nav a:nth-of-type(2){right:14px!important;bottom:14px!important}
+ body.archive-modes .archive-toolbar,
+ body.archive-modes.archive-list .archive-toolbar,
+ body.archive-modes:not(.archive-list) .archive-toolbar{
+  top:14px!important;
+  gap:2px!important
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project,
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(n){
+  max-width:40vw!important
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project .archive-caption{
+  font-size:10px!important;
+  gap:5px!important;
+  margin-bottom:6px!important
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project .cover img{
+  max-height:min(19svh,160px)!important
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+1){
+  --spot-x:5%;--spot-y:3%;--spot-w:34vw
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+2){
+  --spot-x:58%;--spot-y:11%;--spot-w:34vw
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+3){
+  --spot-x:34%;--spot-y:36%;--spot-w:34vw
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+4){
+  --spot-x:5%;--spot-y:65%;--spot-w:35vw
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n+5){
+  --spot-x:59%;--spot-y:69%;--spot-w:34vw
+ }
+}
+@media(max-height:660px) and (min-width:751px){
+ body.archive-modes:not(.archive-list) #work #projects .project .cover img{
+  max-height:clamp(100px,21svh,160px)!important
+ }
+}
