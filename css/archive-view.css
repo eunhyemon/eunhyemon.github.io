@@ -311,3 +311,109 @@ body.archive-modes.archive-list #work #projects .project .archive-list-info{
   width:62px!important;height:auto!important;max-height:42px!important
  }
 }
+
+/* 2026-12-04: square thumbnails, steady hover labels, tactile mobile grid. */
+body.archive-modes:not(.archive-list) #work #projects .project,
+body.archive-modes:not(.archive-list) #work #projects .project:hover,
+body.archive-modes:not(.archive-list) #work #projects .project:focus-visible{
+  transform:none!important;
+  scale:1!important;
+  transition:none!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project .archive-caption,
+body.archive-modes:not(.archive-list) #work #projects .project:hover .archive-caption,
+body.archive-modes:not(.archive-list) #work #projects .project .archive-caption *{
+  transform:none!important;
+  scale:1!important;
+  font-size:clamp(10px,.85vw,12px)!important;
+  transition:none!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project .cover{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  aspect-ratio:1/1!important;
+  overflow:hidden!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project .cover img,
+body.archive-modes:not(.archive-list) #work #projects .project:hover .cover img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;
+  aspect-ratio:1/1!important;object-fit:cover!important;
+  transform:none!important;scale:1!important;
+  filter:none!important;transition:opacity .2s ease!important;
+}
+body.archive-modes:not(.archive-list) #work #projects .project:hover .cover img{
+  opacity:.86!important;
+}
+@media(min-width:801px) and (pointer:fine){
+ body.archive-modes:not(.archive-list) #work #projects .project{
+  width:clamp(126px,13.5vw,190px)!important;
+ }
+}
+/* Touch: the whole oversized grid becomes a draggable canvas, not a scrolling gallery. */
+@media(max-width:800px),(pointer:coarse){
+ body.archive-modes:not(.archive-list){
+  height:100svh!important;min-height:100svh!important;
+  overflow:hidden!important;overscroll-behavior:none!important;
+ }
+ body.archive-modes:not(.archive-list) .page{
+  position:relative!important;
+  height:100svh!important;min-height:0!important;
+  padding:0!important;overflow:hidden!important;
+ }
+ body.archive-modes:not(.archive-list) #work{
+  display:block!important;
+  position:relative!important;
+  height:100svh!important;
+  min-height:0!important;
+  padding:0!important;overflow:hidden!important;
+  touch-action:none!important;
+ }
+ body.archive-modes:not(.archive-list) .archive-toolbar{
+  position:fixed!important;top:25px!important;left:50%!important;
+  transform:translateX(-50%)!important;
+  height:auto!important;margin:0!important;
+  z-index:82!important;pointer-events:auto!important;
+ }
+ body.archive-modes:not(.archive-list) #work #projects.grid{
+  position:absolute!important;display:block!important;
+  flex:none!important;left:0!important;top:0!important;
+  width:980px!important;max-width:none!important;
+  height:max(1050px,145svh)!important;
+  min-height:0!important;padding:0!important;margin:0!important;
+  overflow:visible!important;scroll-snap-type:none!important;
+  transform:translate3d(var(--pan-x,0px),var(--pan-y,0px),0)!important;
+  will-change:transform;touch-action:none!important;
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project,
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(n){
+  position:absolute!important;display:block!important;
+  left:auto!important;top:auto!important;
+  margin:0!important;
+  width:138px!important;max-width:138px!important;
+  height:auto!important;flex:none!important;
+  touch-action:none!important;user-select:none!important;
+  -webkit-user-select:none!important;
+  transform:none!important;
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n + 1){left:10%!important;top:15%!important}
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n + 2){left:41%!important;top:10%!important}
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n + 3){left:73%!important;top:24%!important}
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n + 4){left:24%!important;top:61%!important}
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n + 5){left:64%!important;top:69%!important}
+ body.archive-modes:not(.archive-list) #work #projects .project .cover{
+  width:138px!important;height:138px!important;
+  max-height:none!important;aspect-ratio:1/1!important;
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project .cover img{
+  width:138px!important;height:138px!important;
+  max-height:none!important;object-fit:cover!important;
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project .archive-caption,
+ body.archive-modes:not(.archive-list) #work #projects .project .archive-caption *{
+  font-size:11px!important;
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project .meta{display:none!important}
+}
