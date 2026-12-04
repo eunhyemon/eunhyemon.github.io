@@ -93,8 +93,12 @@
    try{const items=await projectsPromise;project=items.find(p=>p.slug===slug)}catch(_){}
    if(!project){busy=false;location.href='project.html?slug='+encodeURIComponent(slug);return}
    const thumb=card?.querySelector('.cover img')||null;
+   // LIST is a text index: opening it should never fly an invisible thumbnail
+   // toward the middle. Direct links also enter without an image-flight tween.
+   const fromList=document.body.classList.contains('archive-list')||!thumb;
    activeCard=card;activeSlug=slug;
    overlay=createOverlay(project,thumb?.currentSrc||project.thumbnail);
+   if(fromList)overlay.classList.add('from-list');
    document.body.appendChild(overlay);
    // Separate, always-visible close control: not affected by the header's blend mode.
    closeButton=document.createElement('button');
@@ -105,21 +109,31 @@
    closeButton.addEventListener('click',close);
    document.body.appendChild(closeButton);
    const targetImage=overlay.querySelector('.project-overlay-cover img');
-   targetImage.style.visibility='hidden';
-   const source=thumb?.getBoundingClientRect();
-   // Measure the displayed image itself, not its much larger flex container.
-   // Otherwise narrow/transparent thumbnails balloon, then snap back in size.
-   if(!targetImage.complete && targetImage.decode){
+   targetImage.style.visibility=fromList?'visible':'hidden';
+   // LIST: fade the whole detail in place. GRID: retain the subtler shared
+   // artwork movement. No actual navigation or document reload takes place.
+   const source=fromList?null:thumb?.getBoundingClientRect();
+   if(!fromList&&!targetImage.complete&&targetImage.decode){
      try { await Promise.race([targetImage.decode().catch(()=>{}),new Promise(done=>setTimeout(done,700))]); } catch(_){}
    }
-   const target=targetImage.getBoundingClientRect();
+   const target=fromList?null:targetImage.getBoundingClientRect();
    document.body.classList.add('project-open');
-   requestAnimationFrame(()=>overlay?.classList.add('is-visible'));
+   void overlay.offsetWidth;
+   requestAnimationFrame(()=>{
+     if(!overlay)return;
+     overlay.classList.add('is-visible');
+     if(fromList)overlay.classList.add('is-settled');
+   });
    if(push)history.pushState({haileyOverlay:true,slug},'', 'index.html?slug='+encodeURIComponent(slug));
-   if(thumb&&source&&source.width>0&&target.width>0){
-     await tween(thumb,source,target,580);
+   if(fromList){
+     busy=false;
+     if(push)closeButton?.focus({preventScroll:true});
+     return;
+   }
+   if(thumb&&source&&source.width>0&&target&&target.width>0){
+     await tween(thumb,source,target,440);
    }else if(!reduced.matches){
-     await new Promise(done=>setTimeout(done,360));
+     await new Promise(done=>setTimeout(done,180));
    }
    if(!overlay){busy=false;return}
    targetImage.style.visibility='visible';
@@ -132,17 +146,19 @@
    busy=true;
    const el=overlay;
    el.classList.remove('is-settled');
+   const fromList=el.classList.contains('from-list');
    const img=el.querySelector('.project-overlay-cover img');
-   const from=img.getBoundingClientRect();
    const thumb=activeCard?.querySelector('.cover img');
-   const to=thumb?.getBoundingClientRect();
+   const from=!fromList?img?.getBoundingClientRect():null;
+   const to=!fromList?thumb?.getBoundingClientRect():null;
    el.querySelector('.project-overlay-scroll').scrollTop=0;
-   if(img&&thumb&&to&&to.width>0){
-     el.classList.remove('is-visible');
-     await tween(img,from,to,480);
+   el.classList.remove('is-visible');
+   if(fromList){
+     await new Promise(done=>setTimeout(done,reduced.matches?0:270));
+   }else if(img&&thumb&&from&&to&&to.width>0){
+     await tween(img,from,to,420);
    }else{
-     el.classList.remove('is-visible');
-     await new Promise(done=>setTimeout(done,reduced.matches?0:220));
+     await new Promise(done=>setTimeout(done,reduced.matches?0:240));
    }
    el.remove();
    closeButton?.remove();closeButton=null;
