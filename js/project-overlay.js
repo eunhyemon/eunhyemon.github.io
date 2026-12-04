@@ -51,14 +51,23 @@
    el.setAttribute('role','dialog');
    el.setAttribute('aria-modal','true');
    el.setAttribute('aria-label',project.title+' project detail');
-   el.innerHTML='<div class="project-overlay-scroll"><div class="project-overlay-inner project-split">'+
-    '<aside class="project-info"><div class="project-heading"><small>'+esc(project.category||'WORK')+(project.projectType?' / '+esc(project.projectType):'')+'</small>'+
-    '<h1>'+esc(project.title)+'</h1>'+(project.summary?'<p class="project-summary">'+esc(project.summary)+'</p>':'')+
+   el.innerHTML='<div class="project-overlay-scroll"><div class="project-overlay-inner project-split editorial-detail">'+
+    '<aside class="project-info"><div class="project-heading"><small>STORY <span class="editorial-mark">[ - ]</span></small>'+
+    '<h1>'+esc(project.title)+'</h1>'+
+    '<p class="editorial-section-label">'+esc(project.category||'WORK')+'</p>'+
+    (project.summary?'<p class="project-summary">'+esc(project.summary)+'</p>':'')+
     (channel&&channel.startsWith('https://')?'<p class="project-channel"><a href="'+esc(channel)+'" target="_blank" rel="noopener noreferrer">VIEW CHANNEL ↗</a></p>':'')+
-    '<div class="project-facts"><span>ROLE</span><strong>'+esc(project.role||project.category||'')+'</strong></div></div></aside>'+
+    '</div></aside>'+
     '<div class="project-visuals"><div class="project-overlay-cover"><img src="'+esc(hero)+'" alt="'+esc(project.title)+' project thumbnail"></div>'+
     '<div class="project-overlay-content"><div class="project-gallery">'+images.map(makeMedia).join('')+(project.video?videoMarkup(project.video):'')+'</div>'+
-    '<button class="overlay-back" type="button">← BACK TO WORK</button></div></div></div></div>';
+    '<button class="overlay-back" type="button">← BACK TO WORK</button></div></div>'+
+    '<aside class="project-extra" aria-label="Project information">'+
+    '<div class="editorial-detail-fact"><span>Project</span><strong>'+esc(project.title)+'</strong></div>'+
+    '<div class="editorial-detail-fact"><span>Category</span><strong>'+esc(project.category||'WORK')+'</strong></div>'+
+    (project.projectType?'<div class="editorial-detail-fact"><span>Type</span><strong>'+esc(project.projectType)+'</strong></div>':'')+
+    (project.year?'<div class="editorial-detail-fact"><span>Year</span><strong>'+esc(project.year)+'</strong></div>':'')+
+    '<div class="editorial-detail-fact"><span>Role</span><strong>'+esc(project.role||project.category||'')+'</strong></div>'+
+    '</aside></div></div>';
    el.querySelector('.overlay-back').addEventListener('click',close);
    return el;
  };
@@ -71,9 +80,9 @@
    document.body.appendChild(clone);
    try{
      const animation=clone.animate([
-       {left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'},
-       {left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'}
-     ],{duration,easing:'cubic-bezier(.2,.72,.16,1)',fill:'forwards'});
+       {left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',opacity:1},
+       {left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',opacity:1}
+     ],{duration,easing:'cubic-bezier(.18,.74,.18,1)',fill:'forwards'});
      await animation.finished;
    }catch(_){}
    clone.remove();
@@ -101,7 +110,7 @@
    requestAnimationFrame(()=>overlay?.classList.add('is-visible'));
    if(push)history.pushState({haileyOverlay:true,slug},'', 'index.html?slug='+encodeURIComponent(slug));
    if(thumb&&source&&source.width>0&&target.width>0){
-     await tween(thumb,source,target,590);
+     await tween(thumb,source,target,720);
    }else if(!reduced.matches){
      await new Promise(done=>setTimeout(done,220));
    }
@@ -123,7 +132,7 @@
    el.querySelector('.project-overlay-scroll').scrollTop=0;
    if(img&&thumb&&to&&to.width>0){
      el.classList.remove('is-visible');
-     await tween(img,from,to,500);
+     await tween(img,from,to,570);
    }else{
      el.classList.remove('is-visible');
      await new Promise(done=>setTimeout(done,reduced.matches?0:220));
