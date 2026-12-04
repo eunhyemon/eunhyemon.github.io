@@ -15,7 +15,7 @@
    }catch(_){return ''}
  };
  const projectsPromise=fetch('data/projects.json').then(r=>{if(!r.ok)throw Error('project data');return r.json()});
- let overlay=null,activeCard=null,activeSlug='',busy=false;
+ let overlay=null,activeCard=null,activeSlug='',busy=false,closeButton=null;
  const closeLink=()=>document.querySelector('#site-header .nav-close');
  const makeMedia=(item,i)=>{
    const entry=typeof item==='string'?{src:item}:item;
@@ -97,6 +97,14 @@
    activeCard=card;activeSlug=slug;
    overlay=createOverlay(project,thumb?.currentSrc||project.thumbnail);
    document.body.appendChild(overlay);
+   // Separate, always-visible close control: not affected by the header's blend mode.
+   closeButton=document.createElement('button');
+   closeButton.type='button';
+   closeButton.className='editorial-close-control';
+   closeButton.setAttribute('aria-label','프로젝트 닫기');
+   closeButton.innerHTML='<span aria-hidden="true">×</span>';
+   closeButton.addEventListener('click',close);
+   document.body.appendChild(closeButton);
    const targetImage=overlay.querySelector('.project-overlay-cover img');
    targetImage.style.visibility='hidden';
    const source=thumb?.getBoundingClientRect();
@@ -110,15 +118,15 @@
    requestAnimationFrame(()=>overlay?.classList.add('is-visible'));
    if(push)history.pushState({haileyOverlay:true,slug},'', 'index.html?slug='+encodeURIComponent(slug));
    if(thumb&&source&&source.width>0&&target.width>0){
-     await tween(thumb,source,target,720);
+     await tween(thumb,source,target,580);
    }else if(!reduced.matches){
-     await new Promise(done=>setTimeout(done,220));
+     await new Promise(done=>setTimeout(done,360));
    }
    if(!overlay){busy=false;return}
    targetImage.style.visibility='visible';
    overlay.classList.add('is-settled');
    busy=false;
-   if(push)closeLink()?.focus({preventScroll:true});
+   if(push)closeButton?.focus({preventScroll:true});
  }
  async function closeVisual(){
    if(!overlay||busy)return;
@@ -132,12 +140,13 @@
    el.querySelector('.project-overlay-scroll').scrollTop=0;
    if(img&&thumb&&to&&to.width>0){
      el.classList.remove('is-visible');
-     await tween(img,from,to,570);
+     await tween(img,from,to,480);
    }else{
      el.classList.remove('is-visible');
      await new Promise(done=>setTimeout(done,reduced.matches?0:220));
    }
    el.remove();
+   closeButton?.remove();closeButton=null;
    if(overlay===el)overlay=null;
    document.body.classList.remove('project-open');
    activeCard?.focus({preventScroll:true});
