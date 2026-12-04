@@ -9,6 +9,39 @@
   let lastMode='grid';
   try{lastMode=sessionStorage.getItem(storageKey)==='list'?'list':'grid'}catch(_){}
   let animationTimer=0;
+  // The reference behaves like a camera moving across a larger canvas.
+  // Keep images in the DOM (and project-overlay targets) while panning the board.
+  const finePointer=matchMedia('(min-width:801px) and (pointer:fine)');
+  let pointerX=.5,pointerY=.5,panX=0,panY=0,panRaf=0;
+  const panRange=()=>({
+    x:Math.max(0,board.offsetWidth-window.innerWidth),
+    y:Math.max(0,board.offsetHeight-window.innerHeight)
+  });
+  function panFrame(){
+    panRaf=0;
+    if(lastMode!=='grid'||!finePointer.matches||document.body.classList.contains('project-open'))return;
+    const range=panRange();
+    const targetX=-range.x*pointerX;
+    const targetY=-range.y*pointerY;
+    if(reduced.matches){
+      panX=targetX;panY=targetY;
+    }else{
+      panX+=(targetX-panX)*.075;
+      panY+=(targetY-panY)*.075;
+    }
+    board.style.setProperty('--pan-x',panX.toFixed(2)+'px');
+    board.style.setProperty('--pan-y',panY.toFixed(2)+'px');
+    if(!reduced.matches&&Math.abs(targetX-panX)+Math.abs(targetY-panY)>.45)panRaf=requestAnimationFrame(panFrame);
+  }
+  function schedulePan(){if(!panRaf)panRaf=requestAnimationFrame(panFrame)}
+  window.addEventListener('pointermove',event=>{
+    if(!finePointer.matches||document.body.classList.contains('project-open'))return;
+    pointerX=Math.max(0,Math.min(1,event.clientX/window.innerWidth));
+    pointerY=Math.max(0,Math.min(1,event.clientY/window.innerHeight));
+    schedulePan();
+  },{passive:true});
+  window.addEventListener('resize',schedulePan,{passive:true});
+  window.addEventListener('pageshow',schedulePan);
   function animate(){
     if(reduced.matches)return;
     const cards=[...board.querySelectorAll('.project')];
@@ -27,6 +60,18 @@
     buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.archiveMode===mode)));
     lastMode=mode;
     try{sessionStorage.setItem(storageKey,mode)}catch(_){}
+    if(mode==='grid'&&finePointer.matches){
+      // Start centered; moving the pointer steers the whole archive horizontally and vertically.
+      const range=panRange();
+      panX=-range.x*pointerX;panY=-range.y*pointerY;
+      board.style.setProperty('--pan-x',panX+'px');
+      board.style.setProperty('--pan-y',panY+'px');
+      schedulePan();
+    }else{
+      cancelAnimationFrame(panRaf);panRaf=0;
+      board.style.removeProperty('--pan-x');
+      board.style.removeProperty('--pan-y');
+    }
     if(!initial){
       window.scrollTo({top:0,behavior:'instant'});
       animate();
