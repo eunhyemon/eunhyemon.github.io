@@ -676,3 +676,73 @@ body.archive-modes .archive-switch,
 body.archive-modes.archive-list #work #projects .project .archive-title{
  letter-spacing:-.06em!important;
 }
+
+/* 2026-12-04: shared top-row rhythm: HAILEY / GRID / LIST / ABOUT. */
+:root{
+  --portfolio-nav-type:clamp(12px,1vw,14px);
+  --portfolio-nav-top:clamp(22px,4vw,50px);
+}
+#site-header .logo,
+#site-header nav .nav-about,
+#site-header nav .nav-close,
+#site-header nav .nav-contact,
+#site-header nav a,
+body.archive-modes .archive-switch{
+  font-family:var(--archive-mono)!important;
+  font-size:var(--portfolio-nav-type)!important;
+  font-weight:400!important;
+  line-height:1.2!important;
+  letter-spacing:-.055em!important;
+}
+#site-header .logo,
+#site-header nav .nav-about{
+  top:var(--portfolio-nav-top)!important;
+  bottom:auto!important;
+}
+#site-header .logo{
+  left:clamp(22px,4vw,64px)!important;
+  right:auto!important;
+}
+#site-header nav .nav-about{
+  right:clamp(22px,4vw,64px)!important;
+  left:auto!important;
+}
+body.archive-modes .archive-toolbar,
+body.archive-modes.archive-list .archive-toolbar,
+body.archive-modes:not(.archive-list) .archive-toolbar{
+  position:fixed!important;
+  left:50%!important;
+  top:var(--portfolio-nav-top)!important;
+  bottom:auto!important;
+  transform:translateX(-50%)!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:82!important;
+}
+body.archive-modes .archive-switch{
+  padding:0!important;
+  margin:0!important;
+  min-height:0!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+body.archive-modes .archive-switch .bracket{margin:0 6px!important}
+@media(max-width:750px){
+  :root{--portfolio-nav-top:25px}
+  #site-header .logo{left:20px!important}
+  #site-header nav .nav-about{right:20px!important}
+  body.archive-modes .archive-toolbar,
+  body.archive-modes.archive-list .archive-toolbar,
+  body.archive-modes:not(.archive-list) .archive-toolbar{
+    top:25px!important;
+    gap:3px!important;
+  }
+  body.archive-modes .archive-switch .bracket{margin:0 3px!important}
+}
