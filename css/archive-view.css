@@ -209,3 +209,105 @@ body.archive-modes.project-open .archive-count{visibility:hidden}
   animation-delay:calc(var(--archive-delay,0ms) + 75ms)
  }
 }
+
+/* 2026-12-04 — compact typographic LIST and mouse-driven oversized GRID. */
+body.archive-modes.archive-list #work #projects.grid{
+  width:min(100%,820px)!important;
+  max-width:820px!important;
+}
+body.archive-modes.archive-list #work #projects .project{
+  grid-template-columns:32px minmax(0,1fr) 96px 130px!important;
+  gap:15px!important;
+  min-height:66px!important;
+  padding:9px 0!important;
+}
+body.archive-modes.archive-list #work #projects .project .archive-number{
+  font:400 11px/1.4 var(--archive-mono)!important;
+}
+body.archive-modes.archive-list #work #projects .project .archive-title{
+  font:400 13px/1.4 var(--archive-mono)!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+body.archive-modes.archive-list #work #projects .project .cover img{
+  max-width:84px!important;max-height:45px!important;
+}
+body.archive-modes.archive-list #work #projects .project .archive-list-info{
+  font:400 10px/1.4 var(--archive-mono)!important;
+}
+@media(min-width:801px) and (pointer:fine){
+ body.archive-modes:not(.archive-list){
+  height:100svh!important;min-height:100svh!important;
+  overflow:hidden!important;overscroll-behavior:none!important;
+ }
+ body.archive-modes:not(.archive-list) .page{
+  height:100svh!important;min-height:0!important;
+  padding:0!important;overflow:hidden!important;
+ }
+ body.archive-modes:not(.archive-list) #work{
+  position:relative!important;height:100svh!important;
+  overflow:hidden!important;display:block!important;
+ }
+ body.archive-modes:not(.archive-list) .archive-toolbar{
+  position:fixed!important;top:clamp(22px,4vw,50px)!important;
+  left:50%!important;transform:translateX(-50%);
+  margin:0!important;height:auto!important;z-index:82!important;
+ }
+ body.archive-modes:not(.archive-list) #work #projects.grid{
+  position:absolute!important;
+  display:block!important;
+  left:0!important;top:0!important;
+  width:max(1250px,142vw)!important;
+  max-width:none!important;
+  height:max(840px,151svh)!important;
+  padding:0!important;margin:0!important;
+  overflow:visible!important;
+  will-change:transform;
+  transform:translate3d(var(--pan-x,0px),var(--pan-y,0px),0)!important;
+  touch-action:none!important;
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project{
+  position:absolute!important;
+  width:clamp(160px,18vw,280px)!important;
+  height:auto!important;
+  margin:0!important;left:auto!important;top:auto!important;
+  transform:none!important;
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n + 1){left:11%!important;top:17%!important}
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n + 2){left:41%!important;top:9%!important}
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n + 3){left:76%!important;top:23%!important}
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n + 4){left:25%!important;top:65%!important}
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(5n + 5){left:63%!important;top:70%!important}
+ body.archive-modes:not(.archive-list) #work #projects .project:nth-child(n+6){
+  top:calc(70% + (var(--archive-extra-row,0) * 270px))!important
+ }
+ body.archive-modes:not(.archive-list) #work #projects .project .cover img{
+  width:clamp(130px,15vw,238px)!important;
+  max-height:255px!important
+ }
+ body.archive-modes:not(.archive-list) .archive-count{
+  position:fixed!important;bottom:clamp(26px,4vw,55px)!important
+ }
+ body.archive-modes.archive-list .page{padding-top:120px!important}
+ body.archive-modes.archive-list .archive-toolbar{margin:-94px auto 64px!important}
+}
+/* List stays small and readable on touch screens too. */
+@media(max-width:800px),(pointer:coarse){
+ body.archive-modes.archive-list #work #projects.grid{
+  width:100%!important;max-width:580px!important;
+ }
+ body.archive-modes.archive-list #work #projects .project{
+  grid-template-columns:27px minmax(0,1fr) 66px!important;
+  gap:8px!important;min-height:58px!important;
+  padding:7px 0!important;
+ }
+ body.archive-modes.archive-list #work #projects .project .archive-title{
+  font-size:11px!important;letter-spacing:0!important
+ }
+ body.archive-modes.archive-list #work #projects .project .archive-number{font-size:10px!important}
+ body.archive-modes.archive-list #work #projects .project .cover img{
+  width:62px!important;height:auto!important;max-height:42px!important
+ }
+}
