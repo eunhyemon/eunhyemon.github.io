@@ -533,3 +533,12 @@ body:not(.project-open):not(.project-detail-page) #site-header .nav-about{
  pointer-events:auto!important;
  z-index:82!important;
 }
+
+/* Uppercase project titles in GRID, LIST and their hover/accessible visual labels. */
+body.archive-modes #work #projects .project .archive-title,
+body.archive-modes #work #projects .project .archive-list-info,
+body.archive-modes #work #projects .project .meta h3,
+body.archive-modes #work-drag-hint{
+  text-transform:uppercase!important;
+}
+body.archive-modes .archive-count{display:none!important}
