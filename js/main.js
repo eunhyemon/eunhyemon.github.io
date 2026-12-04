@@ -10,7 +10,7 @@ if(grid){
       const motion=/\.(mp4|webm)(?:[?#]|$)/i.test(preview);
       const pic=motion?p.thumbnail:(preview||p.thumbnail);
       
-      return `<a class="project" href="project.html?slug=${encodeURIComponent(p.slug)}" aria-label="${esc(p.title)} 상세 보기"><span class="archive-caption"><span class="archive-number">${String(list.indexOf(p)+1).padStart(2,'0')}.</span><span class="archive-title">${esc(p.title)}</span></span><span class="cover"><img src="${esc(pic)}" alt="" loading="lazy"></span><span class="archive-list-info">${esc(p.category||'SELECTED WORK')}${p.year?' / '+esc(p.year):''}</span><span class="meta"><h3>${esc(p.title)}</h3></span></a>`;
+      return `<a class="project" href="project.html?slug=${encodeURIComponent(p.slug)}" aria-label="${esc(p.title)} 상세 보기"><span class="archive-caption"><span class="archive-number">${(['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'][list.indexOf(p)]||String(list.indexOf(p)+1)+'.')}</span><span class="archive-title">${esc(p.title)}</span></span><span class="cover"><img src="${esc(pic)}" alt="" loading="lazy"></span><span class="archive-list-info">${esc(p.category||'SELECTED WORK')}${p.year?' / '+esc(p.year):''}</span><span class="meta"><h3>${esc(p.title)}</h3></span></a>`;
     }).join(''):'<p class="empty">프로젝트가 아직 없어요.</p>';
     grid.dispatchEvent(new CustomEvent('work:rendered'));
     if(window.ScrollTrigger)ScrollTrigger.refresh();
