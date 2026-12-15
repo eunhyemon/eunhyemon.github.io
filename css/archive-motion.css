@@ -1,0 +1,69 @@
+/* Archive geometry */
+:root{--row:25px;--preview:100px;--edge:17px;--type:13px}
+body.archive-modes:not(.project-open){overflow:hidden!important}
+body.archive-modes.archive-list:not(.project-open){overflow-y:auto!important}
+body.archive-modes .page{padding:0!important;display:block!important}
+#collection{font:var(--type)/1.15 var(--archive-mono);color:#181818;width:100%}
+#collection button,#collection input{font:inherit;color:inherit;background:none;border:none;padding:0;border-radius:0}
+#collection button{cursor:pointer}
+#collection .archive-toolbar{
+ position:fixed!important;top:10px!important;left:50%!important;transform:translateX(-50%)!important;
+ width:max-content!important;margin:0!important;gap:15px!important;z-index:85!important;
+ color:white;mix-blend-mode:difference;height:32px
+}
+#collection .archive-switch,#collection .archive-switch .bracket{color:white!important}
+#collection .archive-switch:hover .mode-label{background:white;color:black}
+#collection .mode-label{padding:2px 4px}
+#tools{position:fixed;top:82px;left:var(--edge);right:var(--edge);display:flex;justify-content:space-between;z-index:10;pointer-events:none;color:white;mix-blend-mode:difference}
+#tools>div{pointer-events:auto}
+#tools button{line-height:25px}
+#tools button:hover{text-decoration:underline}
+#choices button{display:block;text-align:left}
+#choices button:before{content:"[ ] "}
+#choices button[aria-pressed=true]:before{content:"[×] "}
+#query{border-bottom:1px solid}
+#query input{width:min(28vw,300px);outline:none}
+.project-open #collection,[data-mode=gallery] #tools{visibility:hidden}
+#collection #projects{display:block;width:100%;margin:0;padding:0}
+#collection .project,#collection .cover,#collection .cover img,#collection .archive-caption{
+ display:block;position:static;transform:none;opacity:1;width:100%;height:auto;max-height:none;max-width:none;
+ margin:0;padding:0;background:none;border:none;color:inherit;font:inherit;text-decoration:none;transition:none;overflow:visible
+}
+#collection .cover img{height:100%;object-fit:cover;pointer-events:none}
+#collection .archive-list-info,#collection .meta,#collection [hidden]{display:none!important}
+#collection[data-mode=list] #projects{padding:108px 0 60px}
+#collection[data-mode=list] .project{height:var(--row);line-height:var(--row);position:relative;text-align:center}
+#collection[data-mode=list] .archive-number{display:none}
+#collection[data-mode=list] .cover{position:absolute;right:7.5vw;bottom:-50%;width:var(--preview);height:var(--preview);pointer-events:none;opacity:0;scale:.9;transition:opacity .2s,scale .2s;z-index:5}
+@media(min-width:768px){
+ #collection[data-mode=list] .project:is(:hover,:focus-visible){background:#181818;color:white}
+ #collection[data-mode=list] .project:is(:hover,:focus-visible) .cover{opacity:1;scale:1}
+}
+#collection:not([data-mode=list]) #projects{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none}
+#collection[data-mode=grid] #projects{cursor:grab}
+#collection[data-mode=grid] .project{position:absolute;width:var(--tile);height:var(--tile);top:50%;left:50%}
+#collection[data-mode=grid] .archive-caption{position:absolute;bottom:calc(100% + 7px);display:flex;gap:8px;font-size:11px}
+#collection[data-mode=grid] .archive-title{margin-left:auto;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#collection[data-mode=grid] .cover{height:100%;overflow:hidden}
+#collection[data-mode=grid] img{transition:scale .35s}
+#collection[data-mode=grid] a:hover img{scale:1.09}
+#collection[data-mode=gallery] .project,#collection[data-mode=gallery] .cover{position:absolute;inset:0;height:100%}
+#collection[data-mode=gallery] .archive-caption{display:none}
+#current,#no-results{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;text-transform:uppercase;color:white;mix-blend-mode:difference;text-align:center}
+#current{white-space:pre-line;line-height:1.5}
+@media(max-width:767px){
+ :root{--row:45px;--edge:14px}
+ #collection .archive-toolbar{top:43px!important;font-size:12px;gap:8px!important}
+ #collection[data-mode=list] .project{text-align:left;padding-left:var(--edge)}
+ #collection[data-mode=list] .cover{display:none}
+ #tools{mix-blend-mode:normal;color:#181818;background:#fff}
+ #choices{background:white;position:absolute;left:0;right:0;padding:10px 0}
+ #query input{width:42vw}
+}
+body.work-home.archive-modes.archive-list main.page{padding:0!important;margin:0!important}
+#collection #projects{z-index:0}
+#collection #tools{z-index:70}
+#collection[data-mode=list] #projects{position:relative}
+#collection[data-mode=list] .project:hover{z-index:2}
+#collection .project img{user-select:none}
+#collection{padding:0!important;margin:0!important;max-width:none!important}
