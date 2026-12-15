@@ -23,7 +23,7 @@ body.archive-modes .page{padding:0!important;display:block!important}
 #choices button[aria-pressed=true]:before{content:"[×] "}
 #query{border-bottom:1px solid}
 #query input{width:min(28vw,300px);outline:none}
-.project-open #collection,[data-mode=gallery] #tools{visibility:hidden}
+.project-open #collection{visibility:hidden}
 #collection #projects{display:block;width:100%;margin:0;padding:0}
 #collection .project,#collection .cover,#collection .cover img,#collection .archive-caption{
  display:block;position:static;transform:none;opacity:1;width:100%;height:auto;max-height:none;max-width:none;
@@ -47,10 +47,7 @@ body.archive-modes .page{padding:0!important;display:block!important}
 #collection[data-mode=grid] .cover{height:100%;overflow:hidden}
 #collection[data-mode=grid] img{transition:scale .35s}
 #collection[data-mode=grid] a:hover img{scale:1.09}
-#collection[data-mode=gallery] .project,#collection[data-mode=gallery] .cover{position:absolute;inset:0;height:100%}
-#collection[data-mode=gallery] .archive-caption{display:none}
-#current,#no-results{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;text-transform:uppercase;color:white;mix-blend-mode:difference;text-align:center}
-#current{white-space:pre-line;line-height:1.5}
+#no-results{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;text-transform:uppercase;color:white;mix-blend-mode:difference;text-align:center}
 @media(max-width:767px){
  :root{--row:45px;--edge:14px}
  #collection .archive-toolbar{top:43px!important;font-size:12px;gap:8px!important}

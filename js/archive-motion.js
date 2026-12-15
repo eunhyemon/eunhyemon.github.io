@@ -129,10 +129,9 @@
     document.body.classList.toggle('archive-list',mode==='list')
     document.querySelectorAll('[data-archive-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.archiveMode===mode)))
     window.scrollTo(0,0)
-    $('#current').textContent=''
     visible=originals.filter((card,i)=>{
       const p=projects[i]
-      return mode==='gallery'||((!selected.size||(p.categories||[p.category]).some(c=>selected.has(c)))&&p.title.toLowerCase().includes(input.value.trim().toLowerCase()))
+      return ((!selected.size||(p.categories||[p.category]).some(c=>selected.has(c)))&&p.title.toLowerCase().includes(input.value.trim().toLowerCase()))
     })
     board.querySelectorAll('img').forEach(img=>{
       inView.unobserve(img)
@@ -158,16 +157,12 @@
     rows=2*Math.ceil(innerHeight/(2*step))+3
     board.style.setProperty('--tile',size+'px')
     tiles=[]
-    if(mode==='gallery'){
-      board.append(...visible)
-    }else{
-      for(let j=-(rows>>1);j<=(rows>>1);j++){
-        for(let i=-(cols>>1);i<=(cols>>1);i++){
-          const card=visible[mod(i+j*2,visible.length)].cloneNode(true)
-          card.tabIndex=-1
-          board.append(card)
-          tiles.push({card,i,j})
-        }
+    for(let j=-(rows>>1);j<=(rows>>1);j++){
+      for(let i=-(cols>>1);i<=(cols>>1);i++){
+        const card=visible[mod(i+j*2,visible.length)].cloneNode(true)
+        card.tabIndex=-1
+        board.append(card)
+        tiles.push({card,i,j})
       }
     }
     paint()
@@ -189,15 +184,6 @@
         card.style.transform='translate3d('+(px-size/2)+'px,'+(py-size/2)+'px,0)'
         card.tabIndex=Math.abs(px)<innerWidth/2&&Math.abs(py)<innerHeight/2?0:-1
       }
-    }else if(mode==='gallery'){
-      const h=innerHeight,n=visible.length,index=mod(Math.round(-y/h),n)
-      visible.forEach((card,i)=>{
-        const offset=n===1?0:mod(i*h+y+n*h/2,n*h)-n*h/2
-        card.style.transform='translateY('+offset+'px)'
-        card.tabIndex=i===index?0:-1
-      })
-      const label=(index+1)+'\n'+projects[index].title
-      if($('#current').textContent!==label)$('#current').textContent=label
     }
   }
   function tick(){
@@ -243,7 +229,7 @@
     if(!delta)return
     e.preventDefault()
     const horizontal=mode==='grid'&&/Left|Right/.test(e.key)
-    move(horizontal?delta*step:0,horizontal?0:delta*(mode==='gallery'?innerHeight:step))
+    move(horizontal?delta*step:0,horizontal?0:delta*step)
   })
   $('#filters').onclick=()=>{
     const panel=$('#choices')
